@@ -26,10 +26,10 @@ export default function AddProductForm({ onAdded }) {
   return (
     <form className="admin-form" onSubmit={handleSubmit}>
       <h3>Новый товар</h3>
-      <input name="name" placeholder="Название" required />
-      <input name="category" placeholder="Категория" />
-      <input name="price" type="number" min="0" placeholder="Цена, ₸" required />
-      <input name="unit" placeholder="Единица (кг, л)" defaultValue="кг" />
+      <input name="name" aria-label="Название" placeholder="Название" required />
+      <input name="category" aria-label="Категория" placeholder="Категория" />
+      <input name="price" type="number" min="0" aria-label="Цена" placeholder="Цена, ₸" required />
+      <input name="unit" aria-label="Единица" placeholder="Единица (кг, л)" defaultValue="кг" />
       {error && <p className="error">{error}</p>}
       <button type="submit">Добавить</button>
     </form>
