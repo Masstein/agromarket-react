@@ -3,10 +3,12 @@ import { apiFetch } from '../api.js';
 
 export default function AddProductForm({ onAdded }) {
   const [error, setError] = useState('');
+  const [details, setDetails] = useState([]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setDetails([]);
     const form = e.target;
     const data = Object.fromEntries(new FormData(form));
 
@@ -20,6 +22,7 @@ export default function AddProductForm({ onAdded }) {
       form.reset();
     } catch (err) {
       setError(err.message);
+      setDetails(err.details || []);
     }
   }
 
@@ -30,7 +33,13 @@ export default function AddProductForm({ onAdded }) {
       <input name="category" aria-label="Категория" placeholder="Категория" />
       <input name="price" type="number" min="0" aria-label="Цена" placeholder="Цена, ₸" required />
       <input name="unit" aria-label="Единица" placeholder="Единица (кг, л)" defaultValue="кг" />
-      {error && <p className="error">{error}</p>}
+            {details.length > 0 ? (
+        <ul className="error">
+          {details.map((d, i) => <li key={i}>{d.message}</li>)}
+        </ul>
+      ) : (
+        error && <p className="error">{error}</p>
+      )}
       <button type="submit">Добавить</button>
     </form>
   );
