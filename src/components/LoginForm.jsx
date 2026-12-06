@@ -32,9 +32,9 @@ export default function LoginForm({ onLogin }) {
     <form className="login-form" onSubmit={handleSubmit}>
       <h3>{isLogin ? 'Вход' : 'Регистрация'}</h3>
 
-      {!isLogin && <input name="name" placeholder="Имя" required />}
-      <input name="email" type="email" placeholder="Email" required />
-      <input name="password" type="password" placeholder="Пароль (от 8 символов)"
+      {!isLogin && <input name="name" aria-label="Имя" placeholder="Имя" required />}
+      <input name="email" type="email" aria-label="Email" placeholder="Email" required />
+      <input name="password" type="password" aria-label="Пароль" placeholder="Пароль (от 8 символов)"
              required minLength={8} />
 
       {error && <p className="error">{error}</p>}
