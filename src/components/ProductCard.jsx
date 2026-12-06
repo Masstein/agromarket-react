@@ -1,6 +1,7 @@
 function ProductCard({ product, onAdd, featured }) {
   return (
     <article className={featured ? 'card card--featured' : 'card'}>
+      <article data-testid="product-card" className={featured ? 'card card--featured' : 'card'}></article>
       {featured && <span className="badge">Товар недели</span>}
       <img src={product.image} alt={product.name} />
       <h3>{product.name}</h3>
