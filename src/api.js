@@ -21,8 +21,11 @@ export async function apiFetch(path, options = {}) {
     window.location.reload();
   }
 
-  if (!res.ok) {
-    throw new Error(data?.error || `Ошибка ${res.status}`);
+    if (!res.ok) {
+    const err = new Error(data?.error || `Ошибка ${res.status}`);
+    err.status = res.status;
+    err.details = data?.details || []; // ошибки валидации по полям
+    throw err;
   }
   return data;
 }
