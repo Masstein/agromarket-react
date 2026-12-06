@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ProductCard from './ProductCard';
+import { within } from '@testing-library/react';
 
 const product = {
   id: 2,
@@ -38,4 +39,12 @@ describe('ProductCard', () => {
     render(<ProductCard product={product} onAdd={vi.fn()} />);
     expect(screen.queryByText('Товар недели')).not.toBeInTheDocument();
   });
+  
+  test('внутри product-card лежат заголовок и кнопка', () => {
+  render(<ProductCard product={product} onAdd={vi.fn()} />);
+
+  const card = screen.getByTestId('product-card');
+  expect(within(card).getByRole('heading', { name: 'Мёд гречишный' })).toBeInTheDocument();
+  expect(within(card).getByRole('button', { name: /в корзину/i })).toBeInTheDocument();
+});
 });
