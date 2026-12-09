@@ -24,7 +24,7 @@ describe('ProductCard', () => {
     const onAdd = vi.fn();
     render(<ProductCard product={product} onAdd={onAdd} />);
 
-    await user.click(screen.getByRole('button', { name: /в корзину/i }));
+    await user.click(screen.getByRole('button', { name: /в корзину не хочу/i }));
 
     expect(onAdd).toHaveBeenCalledTimes(1);
     expect(onAdd).toHaveBeenCalledWith(product);
