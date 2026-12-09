@@ -98,8 +98,9 @@ function App() {
             />
           </div>
 
-          {loading && <p>Загрузка...</p>}
-          {error && <p className="error">{error}</p>}
+                    {loading && <p>Загрузка...</p>}
+          {error && <p className="error" role="alert">{error}</p>}
+          {!loading && !error && products.length === 0 && <p>Товаров пока нет</p>}
 
           <div className="product-grid">
             {filteredProducts.map((product) => (

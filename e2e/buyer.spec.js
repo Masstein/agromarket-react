@@ -4,19 +4,19 @@ const email = `e2e+${Date.now()}@agromarket.test`;
 const password = 'E2e-Test-Password-123';
 const userName = 'E2E Покупатель';
 
-test('каталог загружается с сервера', async ({ page }) => {
+test('@smoke каталог загружается с сервера', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/агромаркет/i);
   await expect(page.getByTestId('product-card').first()).toBeVisible();
 });
 
-test('прямая ссылка на внутренний путь не даёт 404 (rewrites)', async ({ page }) => {
+test('@smoke прямая ссылка на внутренний путь не даёт 404 (rewrites)', async ({ page }) => {
   const response = await page.goto('/login');
   expect(response.status()).toBe(200);
   await expect(page.getByRole('heading', { name: 'Каталог' })).toBeVisible();
 });
 
-test('поиск фильтрует каталог', async ({ page }) => {
+test('@smoke поиск фильтрует каталог', async ({ page }) => {
   await page.goto('/');
   const cards = page.getByTestId('product-card');
   await expect(cards.first()).toBeVisible();
@@ -40,7 +40,7 @@ test('«В корзину» увеличивает счётчик', async ({ pag
   await expect(page.getByText('Корзина: 1')).toBeVisible();
 });
 
-test('гость не видит формы «Новый товар»', async ({ page }) => {
+test('@smoke гость не видит формы «Новый товар»', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('product-card').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Новый товар' })).toHaveCount(0);
