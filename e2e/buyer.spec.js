@@ -40,6 +40,14 @@ test('«В корзину» увеличивает счётчик', async ({ pag
   await expect(page.getByText('Корзина: 1')).toBeVisible();
 });
 
+test('@smoke корзина открывается', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('product-card').first()).toBeVisible();
+  await page.getByRole('button', { name: /корзина/i }).click();
+  await expect(page.getByRole('heading', { name: 'Корзина' })).toBeVisible();
+  await expect(page.getByText(/корзина пуста/i)).toBeVisible();
+});
+
 test('@smoke гость не видит формы «Новый товар»', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('product-card').first()).toBeVisible();

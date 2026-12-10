@@ -5,12 +5,18 @@ import ProductCard from './components/ProductCard';
 import ContactForm from './components/ContactForm';
 import LoginForm from './components/LoginForm';
 import AddProductForm from './components/AddProductForm';
+import CartPage from './pages/CartPage';
+import OrdersPage from './pages/OrdersPage';
+import IncomingPage from './pages/IncomingPage';
+import { CartProvider, useCart } from './context/CartContext';
 import { API_URL, apiFetch } from './api.js';
 
-function App() {
+function AppContent() {
+  const { items, add, count } = useCart();
+  const [view, setView] = useState('catalog'); // 'catalog' | 'cart' | 'orders' | 'incoming'
+  const [createdId, setCreatedId] = useState(null);
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [cartCount, setCartCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -20,22 +26,24 @@ function App() {
   );
 
   // Загрузка каталога
-  useEffect(() => {
-    async function loadProducts() {
-      try {
-        const response = await fetch(`${API_URL}/products`);
-        if (!response.ok) {
-          throw new Error('Ошибка сервера: ' + response.status);
-        }
-        const data = await response.json();
-        setProducts(data);
-      } catch (err) {
-        console.error(err);
-        setError('Не удалось загрузить товары. Проверьте, запущен ли сервер.');
-      } finally {
-        setLoading(false);
+  async function loadProducts() {
+    try {
+      const response = await fetch(`${API_URL}/products`);
+      if (!response.ok) {
+        throw new Error('Ошибка сервера: ' + response.status);
       }
+      const data = await response.json();
+      setProducts(data);
+      setError(null);
+    } catch (err) {
+      console.error(err);
+      setError('Не удалось загрузить товары. Проверьте, запущен ли сервер.');
+    } finally {
+      setLoading(false);
     }
+  }
+
+  useEffect(() => {
     loadProducts();
   }, []);
 
@@ -57,11 +65,22 @@ function App() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
+    setView('catalog');
   }
 
-  function handleAddToCart() {
-    setCartCount(cartCount + 1);
+  // после покупки или отмены остатки изменились — перечитываем каталог
+  function handlePurchased(id) {
+    setCreatedId(id);
+    setView('orders');
+    loadProducts();
   }
+
+  function goTo(next) {
+    if (next !== 'orders') setCreatedId(null);
+    setView(next);
+  }
+
+  const inCart = (id) => items.find((i) => i.productId === id)?.quantity ?? 0;
 
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -69,7 +88,7 @@ function App() {
 
   return (
     <>
-      <Header cartCount={cartCount} />
+      <Header cartCount={count} user={user} onNavigate={goTo} />
 
       <div className="auth-bar">
         {user ? (
@@ -82,6 +101,23 @@ function App() {
         )}
       </div>
 
+      {view === 'cart' && (
+        <main className="page page--single">
+          <CartPage user={user} onPurchased={handlePurchased} onCatalog={() => goTo('catalog')} />
+        </main>
+      )}
+      {view === 'orders' && (
+        <main className="page page--single">
+          <OrdersPage createdId={createdId} onChanged={loadProducts} />
+        </main>
+      )}
+      {view === 'incoming' && (
+        <main className="page page--single">
+          <IncomingPage />
+        </main>
+      )}
+
+      {view === 'catalog' && (
       <main className="page">
         <section id="catalog" className="catalog">
           {user?.role === 'admin' && (
@@ -107,7 +143,8 @@ function App() {
               <ProductCard
                 key={product.id}
                 product={product}
-                onAdd={handleAddToCart}
+                onAdd={add}
+                inCart={inCart(product.id)}
                 featured={product.id === 1}
               />
             ))}
@@ -125,9 +162,19 @@ function App() {
 
         <ContactForm />
       </main>
+      )}
 
       <Footer />
     </>
+  );
+}
+
+// Корзина нужна и шапке, и карточкам, и странице корзины — провайдер оборачивает всё приложение
+function App() {
+  return (
+    <CartProvider>
+      <AppContent />
+    </CartProvider>
   );
 }
 

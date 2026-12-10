@@ -113,3 +113,51 @@ describe('App: пользователь и роли', () => {
     expect(localStorage.getItem('token')).toBeNull();
   });
 });
+
+describe('App: остатки и разделы заказов', () => {
+  const stocked = [{ id: 1, name: 'Мёд гречишный', price: 3500, image: '/h.jpg', stock: 2 }];
+
+  test('нельзя положить в корзину больше, чем есть на складе', async () => {
+    const user = userEvent.setup();
+    mockFetch(stocked);
+    render(<App />);
+    await screen.findByText('Мёд гречишный');
+
+    const button = screen.getByRole('button', { name: /в корзину/i });
+    await user.click(button);
+    await user.click(button);
+
+    expect(screen.getByText(/корзина: 2/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /в корзину/i })).toBeDisabled();
+  });
+
+  test('корзина сохраняется: после «перезагрузки» счётчик на месте', async () => {
+    localStorage.setItem('cart', JSON.stringify([{ productId: 1, name: 'Мёд гречишный', price: 3500, quantity: 1 }]));
+    mockFetch(stocked);
+    render(<App />);
+    expect(await screen.findByText(/корзина: 1/i)).toBeInTheDocument();
+  });
+
+  test('«Мои заказы» видны вошедшему, «Заказы покупателей» — только админу', async () => {
+    const me = { id: 5, name: 'Айгерим', role: 'user' };
+    localStorage.setItem('token', 't');
+    localStorage.setItem('user', JSON.stringify(me));
+    mockRoutes({ '/products': stocked, '/auth/me': me });
+    render(<App />);
+    await screen.findByText('Мёд гречишный');
+
+    expect(screen.getByRole('button', { name: 'Мои заказы' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Заказы покупателей' })).not.toBeInTheDocument();
+  });
+
+  test('гость: открывает корзину и видит подсказку войти', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('cart', JSON.stringify([{ productId: 1, name: 'Мёд гречишный', price: 3500, quantity: 1 }]));
+    mockFetch(stocked);
+    render(<App />);
+    await screen.findByText('Мёд гречишный');
+    await user.click(screen.getByRole('button', { name: /корзина: 1/i }));
+    expect(screen.getByRole('heading', { name: 'Корзина' })).toBeInTheDocument();
+    expect(screen.getByText(/войдите или зарегистрируйтесь/i)).toBeInTheDocument();
+  });
+});
