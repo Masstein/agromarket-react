@@ -307,3 +307,17 @@ html {
   opacity: 0.6;
   cursor: default;
 }
+
+/* ===== Корзина, заказы (ЛР13) ===== */
+.page--single { display: block; }
+.page-section { max-width: 900px; margin: 0 auto; padding: 16px 0; }
+.cart { background: transparent; color: #fff; border: 1px solid #fff; border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.link-btn { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+.cart-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+.cart-table th, .cart-table td { text-align: left; padding: 8px; border-bottom: 1px solid #dde5d9; }
+.checkout-form { display: grid; gap: 8px; max-width: 480px; }
+.checkout-form input { padding: 8px 12px; border: 1px solid #b9c4b5; border-radius: 8px; font: inherit; }
+.order { background: #fff; border: 1px solid #dde5d9; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+.order h3 { margin: 0 0 4px; }
+.success { color: #1b5e20; font-weight: 600; }
+.in-cart { font-size: 0.9rem; color: #1b5e20; }

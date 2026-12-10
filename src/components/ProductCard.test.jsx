@@ -48,3 +48,24 @@ describe('ProductCard', () => {
   expect(within(card).getByRole('button', { name: /в корзину/i })).toBeInTheDocument();
 });
 });
+
+describe('ProductCard: остаток на складе', () => {
+  const withStock = (stock) => ({ ...product, stock });
+
+  test('stock = 0 — кнопка «Нет в наличии» неактивна', () => {
+    render(<ProductCard product={withStock(0)} onAdd={vi.fn()} />);
+    expect(screen.getByRole('button', { name: /нет в наличии/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /в корзину/i })).not.toBeInTheDocument();
+  });
+
+  test('в корзине уже весь остаток — «В корзину» неактивна, счётчик виден', () => {
+    render(<ProductCard product={withStock(2)} onAdd={vi.fn()} inCart={2} />);
+    expect(screen.getByRole('button', { name: /в корзину/i })).toBeDisabled();
+    expect(screen.getByText(/в корзине: 2/i)).toBeInTheDocument();
+  });
+
+  test('остаток не указан (старый ответ API) — кнопка работает', () => {
+    render(<ProductCard product={product} onAdd={vi.fn()} inCart={5} />);
+    expect(screen.getByRole('button', { name: /в корзину/i })).toBeEnabled();
+  });
+});
